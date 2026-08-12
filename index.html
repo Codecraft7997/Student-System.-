@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070d1c">
+<title>نظام متابعة الطلاب</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Tahoma,Arial,sans-serif}
+body{margin:0;background:#040711;color:#fff;user-select:none}
+button,input,textarea{font-family:inherit}
+.app{max-width:560px;min-height:100vh;margin:auto;background:#070d1c;box-shadow:0 0 20px #000}
+header{height:68px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#080e1d;border-bottom:1px solid #263149;position:sticky;top:0;z-index:20}
+.logo{display:flex;gap:10px;align-items:center}.logo-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#7c3aed,#2563eb);font-size:22px}
+.logo-text{font-weight:900}.logo-sub,.sub{font-size:11px;color:#91a0b8}.status{font-size:11px;color:#86efac}
+main{padding:15px 14px 90px}.page{display:none}.page.active{display:block;animation:fade .15s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:24px}.hero{padding:18px 4px}.hero h1{margin:0 0 6px}.hero span{color:#8b5cf6}
+button{border:0;color:#fff;cursor:pointer}button:active{transform:scale(.98)}
+.btn{width:100%;border-radius:13px;padding:13px;margin-bottom:9px;background:#6346e8;font-weight:900;font-size:14px}
+.btn-next{background:#2563eb}.back{background:#202c40}.save{background:#16a34a}.danger{background:#b91c1c}.edit{background:#2563eb}
+.scan-main{width:100%;border-radius:20px;padding:20px;text-align:right;background:linear-gradient(135deg,#7c3aed,#2563eb);margin-bottom:14px}
+.scan-main b,.scan-main small{display:block}.scan-main b{font-size:18px}.scan-main small{font-size:11px;margin-top:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu-card{min-height:110px;border:1px solid #29364d;border-radius:17px;background:#121d31;padding:16px;text-align:right}
+.menu-icon{font-size:26px;margin-bottom:8px}.menu-title{font-weight:900;font-size:14px}.menu-desc{font-size:10px;color:#8290a7;margin-top:4px}
+.card,.student,.exam{background:#111b2d;border:1px solid #29364c;border-radius:14px;padding:14px;margin-bottom:10px}
+.student{display:flex;justify-content:space-between;align-items:center;cursor:pointer}.sleft{display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#5039bc;font-size:18px}
+.name{font-size:20px;font-weight:900;margin-bottom:10px}.info{display:grid;gap:7px;color:#aeb9ca;font-size:13px}.info b{color:#fff}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.input,.search,.textarea{width:100%;padding:12px;border-radius:11px;border:1px solid #2b3951;background:#0e1728;color:#fff;outline:0;margin-bottom:8px;font-size:13px}
+.input:focus,.search:focus,.textarea:focus{border-color:#7c3aed}.textarea{min-height:80px;resize:vertical}
+.small{border-radius:7px;padding:6px 10px;font-size:11px;font-weight:900}.yes{background:#166534;color:#86efac}.no{background:#7f1d1d;color:#fca5a5}
+.alert-box{background:#7f1d1d;color:#fecaca;padding:10px;border-radius:10px;margin-bottom:10px;font-weight:bold;font-size:13px;text-align:center;border:1px solid #ef4444}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.stat-box{background:#0f172a;border:1px solid #1e293b;padding:10px;border-radius:10px;text-align:center}.stat-num{font-size:18px;font-weight:bold;margin-top:4px}
+.empty{text-align:center;color:#8492a8;padding:25px}.tip{background:#0d1728;border:1px solid #29364c;border-radius:11px;padding:12px;text-align:center;color:#93a1b7;font-size:11px;line-height:1.6;margin-top:10px}
+.qr-box{background:#0b1322;border:1px solid #29364c;border-radius:14px;padding:14px;margin:12px 0}.qr-preview{width:100%;min-height:70px;border:2px dashed #35445d;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;color:#8290a7;padding:15px}
+.qr-preview.ok{border-color:#16a34a;color:#86efac}.qr-value{word-break:break-all;direction:ltr;background:#0a1020;padding:9px;border-radius:8px;margin-top:8px;font-size:11px;color:#a5b4fc}
+.qr-generated{background:#fff;width:220px;min-height:220px;margin:14px auto;padding:12px;border-radius:12px;display:flex;justify-content:center;align-items:center}.qr-generated img,.qr-generated canvas{max-width:100%;height:auto}
+.qrwrap{position:relative;max-width:380px;margin:12px auto;background:#000;border:2px solid #39475d;border-radius:17px;overflow:hidden;min-height:250px}
+#reader{width:100%}.homework-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.hw-btn{border-radius:10px;padding:11px 5px;background:#263247}.active-yes{background:#166534}.active-no{background:#7f1d1d}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.month{border-radius:10px;padding:11px 5px;background:#263247}.month.on{background:#6046e8;font-weight:bold}
+.table{overflow-x:auto;background:#101827;border:1px solid #29364c;border-radius:13px}.tr{min-width:420px;display:grid;grid-template-columns:60px 1fr repeat(12,38px);padding:10px 5px;border-bottom:1px solid #263247;font-size:11px;align-items:center}.tr.head{background:#172136;font-weight:900}.cell{text-align:center}
+.check{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;margin:auto;background:#16a34a;cursor:pointer;font-weight:bold}.cross{background:#dc2626}
+.toprow{display:grid;grid-template-columns:28px 1fr 70px;gap:6px;align-items:center;margin-top:6px}.toprow .input{margin:0}
+.examhead{display:flex;justify-content:space-between;align-items:center}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;height:68px;background:#080e1d;border-top:1px solid #222e45;display:flex;justify-content:space-around;align-items:center;z-index:50}
+.nav-btn{background:none;color:#78869d;font-size:11px}.nav-btn.active{color:#a78bfa;font-weight:bold}.nav-icon{display:block;font-size:20px;margin-bottom:3px}
+.toast{position:fixed;z-index:100;left:50%;bottom:82px;transform:translate(-50%,20px);opacity:0;background:#182338;border:1px solid #35445c;border-radius:10px;padding:10px 18px;font-size:12px;transition:.2s;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.loading{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:200}.loading.show{display:flex}.loader{background:#111a2d;padding:22px;border-radius:18px;text-align:center;border:1px solid #2b3951}.spinner{width:30px;height:30px;border:3px solid #334155;border-top-color:#8b5cf6;border-radius:50%;animation:spin .7s linear infinite;margin:auto auto 10px}@keyframes spin{to{transform:rotate(360deg)}}
+.intro{min-height:calc(100vh - 68px);display:flex;flex-direction:column;justify-content:center;padding:25px 18px 90px;text-align:center}.intro-image{width:150px;height:150px;margin:0 auto 22px;border-radius:28px;border:2px dashed #475569;background:#111b2d;display:flex;align-items:center;justify-content:center;color:#8492a8;font-size:12px}.intro-title{font-size:28px;font-weight:900;margin-bottom:10px}.intro-description{color:#aeb9ca;line-height:1.9;font-size:14px;margin-bottom:15px}.master-name{color:#a78bfa;font-size:16px;font-weight:900;margin-bottom:25px}.intro-next{background:linear-gradient(135deg,#7c3aed,#2563eb)}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.tr{grid-template-columns:50px 1fr repeat(12,34px)}}
+.gallery{
+  width:150px !important;
+  height:150px !important;
+  margin:0 auto 22px !important;
+  border-radius:28px !important;
+  overflow:hidden !important;
+}
+
+.gallery img{
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  display:block !important;
+}
+  .gallery{
+  width:150px;
+  height:150px;
+  margin:0 auto 22px;
+  border-radius:28px;
+  border:2px dashed #475569;
+  background:#111b2d;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.gallery img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<div class="logo">
+<div class="logo-icon">📚</div>
+<div><div class="logo-text">نظام متابعة الطلاب</div><div class="logo-sub">Student Management System</div>ا.ميناا نبيل</div>
+</div>
+<div class="status"> ● أونلاين</div>
+  <div class="status"> 01065337145</div>  
+</header>
+
+<main>
+
+<section id="intro" class="page active">
+
+  <div class="intro">
+ <div class="gallery">
+      <img src="myphoto.jpg" alt="myphoto.jpg">
+    </div>
+
+    <div class="intro-title">
+      نظام متابعة الطلاب
+    </div>
+    
+    <div class="intro-description">
+      نظام متكامل لإدارة ومتابعة الطلاب،
+      الحضور والغياب، الواجبات،
+      الامتحانات والمدفوعات
+      بطريقة سهلة وسريعة.
+    </div>
+
+    <div class="master-name">
+      إعداد الأستاذ / مينا نبيل
+    </div>
+    <div class="master-name">كينج الدراسات...فكر وابداعات❤😎</div>
+    <button
+      class="btn intro-next"
+      onclick="enterApp()"
+    >
+      التالي ←
+    </button>
+
+  </div>
+
+</section>
+<section id="home" class="page">
+<div class="hero"><h1>أهلاً بك في <span>نظام المتابعة</span></h1><p class="sub">إدارة الطلاب والحضور والواجب والامتحانات والمدفوعات.</p></div>
+
+<button class="scan-main" onclick="startScan()">📷 <b>مسح QR الطالب</b><small>امسح كود الطالب لفتح بياناته وتسجيل الحضور</small></button>
+
+<div class="grid">
+<button class="menu-card" onclick="goTo('students')"><div class="menu-icon">👨‍🎓</div><div class="menu-title">الطلاب</div><div class="menu-desc">إضافة وإدارة الطلاب</div></button>
+<button class="menu-card" onclick="goTo('exams')"><div class="menu-icon">📝</div><div class="menu-title">الامتحانات</div><div class="menu-desc">الدرجات والترتيب</div></button>
+<button class="menu-card" onclick="goTo('payments')"><div class="menu-icon">💰</div><div class="menu-title">المدفوعات</div><div class="menu-desc">متابعة المصروفات</div></button>
+<button class="menu-card" onclick="loadStudents(true)"><div class="menu-icon">🔄</div><div class="menu-title">تحديث</div><div class="menu-desc">تحميل البيانات من Google Sheets</div></button>
+</div>
+<div class="tip">☁️ البيانات محفوظة أونلاين في Google Sheets.</div>
+</section>
+
+<section id="students" class="page">
+<button class="btn back" onclick="goTo('home')">↩️ العودة</button>
+<h1>👨‍🎓 الطلاب</h1>
+<button class="btn" onclick="openAddStudent()">＋ إضافة طالب جديد</button>
+<input id="search" class="search" placeholder="🔍 بحث بالاسم أو الكود أو QR" oninput="renderStudents()">
+<div id="studentsList"></div>
+</section>
+
+<section id="add" class="page">
+<button class="btn back" onclick="goTo('students')">↩️ العودة</button>
+<h1>إضافة طالب جديد</h1>
+<input id="name" class="input" placeholder="اسم الطالب">
+<input id="code" class="input" placeholder="كود الطالب">
+<input id="stage" class="input" placeholder="المرحلة / الصف">
+<input id="group" class="input" placeholder="المجموعة">
+<input id="phone" class="input" placeholder="رقم الطالب">
+<input id="parent" class="input" placeholder="رقم ولي الأمر">
+<textarea id="notes" class="textarea" placeholder="ملاحظات"></textarea>
+
+<div class="qr-box">
+<b>📱 QR الخاص بالطالب</b>
+<div id="qrPreview" class="qr-preview" style="margin-top:10px">سيتم إنشاء QR تلقائيًا من كود الطالب</div>
+<div id="generatedQR" class="qr-generated"></div>
+<div id="qrValueBox"></div>
+</div>
+<button class="btn save" onclick="addStudent()">💾 حفظ الطالب</button>
+</section>
+
+<section id="student" class="page">
+<button class="btn back" onclick="goTo('students')">↩️ عودة للطلاب</button>
+<div id="studentDetails"></div>
+</section>
+
+<section id="editStudent" class="page">
+<button class="btn back" onclick="goTo('student')">↩️ العودة</button>
+<h1>✏️ تعديل بيانات الطالب</h1>
+<input id="editName" class="input" placeholder="اسم الطالب">
+<input id="editCode" class="input" placeholder="كود الطالب">
+<input id="editStage" class="input" placeholder="المرحلة / الصف">
+<input id="editGroup" class="input" placeholder="المجموعة">
+<input id="editPhone" class="input" placeholder="رقم الطالب">
+<input id="editParent" class="input" placeholder="رقم ولي الأمر">
+<textarea id="editNotes" class="textarea" placeholder="ملاحظات"></textarea>
+<div class="qr-box">
+<b>📱 QR الخاص بالطالب</b>
+<div id="editQRPreview" class="qr-preview">QR</div>
+<div id="editGeneratedQR" class="qr-generated"></div>
+<input id="editQR" class="input" placeholder="قيمة QR">
+</div>
+<button class="btn save" onclick="updateStudentFromForm()">💾 حفظ التعديلات</button>
+</section>
+
+<section id="scan" class="page">
+<button class="btn back" onclick="goTo('home')">↩️ العودة للرئيسية</button>
+<h1>📷 مسح QR الطالب</h1>
+<div id="scanText" class="sub">وجّه الكاميرا إلى QR الطالب</div>
+<div class="qrwrap"><div id="reader"></div></div>
+<div class="card">
+<b>⌨️ إدخال الكود أو QR يدويًا</b>
+<input id="manualCode" class="input" placeholder="اكتب كود الطالب أو قيمة QR" style="margin-top:8px">
+<button class="btn" onclick="enterStudentCode()">تسجيل الحضور والدخول</button>
+</div>
+</section>
+
+<section id="scanStudent" class="page">
+<button class="btn btn-next" onclick="startScan()">👨‍🎓 الطالب التالي</button>
+<button class="btn back" onclick="goTo('home')">↩️ الرئيسية</button>
+<div id="scanStudentDetails"></div>
+</section>
+
+<section id="exams" class="page">
+<button class="btn back" onclick="goTo('home')">↩️ العودة</button>
+<h1>📝 الامتحانات</h1>
+<button class="btn" onclick="addExam()">＋ إضافة امتحان جديد</button>
+<div id="examsList"></div>
+</section>
+
+<section id="payments" class="page">
+<button class="btn back" onclick="goTo('home')">↩️ العودة</button>
+<h1>💰 المدفوعات</h1>
+<div id="monthButtons" class="months"></div>
+<div id="paymentsTable" class="table"></div>
+</section>
+
+</main>
+
+<nav class="bottom-nav">
+<button class="nav-btn active" onclick="goTo('home')"><span class="nav-icon">🏠</span>الرئيسية</button>
+<button class="nav-btn" onclick="startScan()"><span class="nav-icon">📷</span>Scan</button>
+<button class="nav-btn" onclick="goTo('students')"><span class="nav-icon">👨‍🎓</span>الطلاب</button>
+<button class="nav-btn" onclick="goTo('payments')"><span class="nav-icon">💰</span>الدفع</button>
+</nav>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="loading" class="loading"><div class="loader"><div class="spinner"></div><div>جاري الحفظ...</div></div></div>
+
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbytgeINYEqPIlHa3yImFYiySUx9eXERLbpETMkje7ttI-dSqA_y5pBMJSqiOKPHJXJw/exec';
+
+const months=['سبتمبر','أكتوبر','نوفمبر','ديسمبر','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس'];
+
+let db={students:[],exams:[],selectedMonth:0};
+let currentId=null;
+let html5QrcodeScanner=null;
+let lastScannedCode='';
+let lastScanTime=0;
+let qrTempValue='';
+
+function esc(v){
+return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function today(){
+return new Date().toISOString().slice(0,10);
+}
+
+function uid(){
+return window.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+}
+
+function toast(msg){
+const b=document.getElementById('toast');
+b.textContent=msg;b.classList.add('show');
+clearTimeout(b._timer);
+b._timer=setTimeout(()=>b.classList.remove('show'),2500);
+}
+
+function loading(v){
+document.getElementById('loading').classList.toggle('show',!!v);
+}
+
+function enterApp(){goTo('home')}
+
+const QR_MARK='[[QR_VALUE::';
+
+function extractQR(notes){
+const t=String(notes||''),s=t.indexOf(QR_MARK);
+if(s<0)return '';
+const b=s+QR_MARK.length,e=t.indexOf(']]',b);
+return e<0?'':t.slice(b,e).trim();
+}
+
+function cleanNotes(notes){
+return String(notes||'').replace(/\[\[QR_VALUE::[\s\S]*?\]\]/g,'').trim();
+}
+
+function makeNotes(notes,qr){
+const clean=cleanNotes(notes);
+return qr?clean+(clean?' ':'')+QR_MARK+String(qr).trim()+']]':clean;
+}
+
+function norm(s){
+s=s||{};
+s.attendance=s.attendance||{};
+s.homework=s.homework||{};
+s.payments=s.payments||{};
+s.exams=Array.isArray(s.exams)?s.exams:[];
+s.qr=String(s.qr||extractQR(s.notes)).trim();
+s.notes=cleanNotes(s.notes);
+months.forEach(m=>{if(typeof s.payments[m]!=='boolean')s.payments[m]=false});
+return s;
+}
+
+function generateQR(value,id){
+const box=document.getElementById(id);
+if(!box)return;
+box.innerHTML='';
+value=String(value||'').trim();
+if(!value){box.textContent='لا توجد قيمة QR';return}
+if(typeof QRCode==='undefined'){box.textContent='تعذر تحميل مولد QR';return}
+new QRCode(box,{text:value,width:180,height:180,correctLevel:QRCode.CorrectLevel.H});
+}
+
+function goTo(id){
+if(id!=='scan'&&document.getElementById('scan')?.classList.contains('active'))stopScan();
+
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+const target=document.getElementById(id);
+if(!target)return;
+target.classList.add('active');
+
+document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+const map={home:0,scan:1,students:2,payments:3};
+if(map[id]!==undefined)document.querySelectorAll('.nav-btn')[map[id]]?.classList.add('active');
+
+if(id==='students')renderStudents();
+if(id==='payments')renderPayments();
+if(id==='exams')renderExams();
+
+window.scrollTo(0,0);
+}
+
+async function api(action,payload={}){
+const r=await fetch(API_URL,{
+method:'POST',
+headers:{'Content-Type':'text/plain;charset=utf-8'},
+body:JSON.stringify({action,...payload}),
+redirect:'follow'
+});
+const text=await r.text();
+let data;
+try{data=JSON.parse(text)}catch(e){throw new Error('استجابة غير صالحة من السيرفر')}
+if(!data.success)throw new Error(data.error||'حدث خطأ في السيرفر');
+return data;
+}
+
+async function loadStudents(show=false){
+if(show)loading(true);
+try{
+const data=await api('getStudents');
+db.students=(data.students||[]).map(norm);
+db.exams=data.exams||[];
+renderStudents();renderPayments();renderExams();
+if(show)toast('✓ تم تحديث البيانات');
+}catch(e){
+console.error(e);toast('⚠️ تعذر تحميل البيانات');
+}finally{if(show)loading(false)}
+}
+
+function openAddStudent(){
+clearAddForm();goTo('add');
+}
+
+function clearAddForm(){
+['name','code','stage','group','phone','parent','notes'].forEach(id=>{
+const e=document.getElementById(id);if(e)e.value='';
+});
+qrTempValue='';
+document.getElementById('qrPreview').textContent='سيتم إنشاء QR تلقائيًا من كود الطالب';
+document.getElementById('qrPreview').classList.remove('ok');
+document.getElementById('qrValueBox').innerHTML='';
+document.getElementById('generatedQR').innerHTML='';
+}
+
+document.addEventListener('input',e=>{
+if(e.target?.id!=='code')return;
+const code=e.target.value.trim();
+qrTempValue=code;
+const p=document.getElementById('qrPreview');
+if(code){
+p.textContent='✓ سيتم ربط QR بهذا الكود';p.classList.add('ok');
+document.getElementById('qrValueBox').innerHTML='<div class="qr-value">'+esc(code)+'</div>';
+generateQR(code,'generatedQR');
+}else{
+p.textContent='سيتم إنشاء QR تلقائيًا من كود الطالب';p.classList.remove('ok');
+document.getElementById('qrValueBox').innerHTML='';
+document.getElementById('generatedQR').innerHTML='';
+}
+});
+
+async function addStudent(){
+const get=id=>document.getElementById(id)?.value.trim()||'';
+const name=get('name'),code=get('code');
+if(!name)return toast('اكتب اسم الطالب');
+if(!code)return toast('اكتب كود الطالب');
+
+const student=norm({
+id:uid(),name,code,stage:get('stage'),group:get('group'),
+phone:get('phone'),parent:get('parent'),notes:get('notes'),
+attendance:{},homework:{},payments:Object.fromEntries(months.map(m=>[m,false])),
+exams:[],qr:qrTempValue||code
+});
+const payload=JSON.parse(JSON.stringify(student));
+payload.notes=makeNotes(payload.notes,payload.qr);
+
+loading(true);
+try{
+await api('addStudent',{student:payload});
+db.students.push(norm(student));
+clearAddForm();toast('✓ تم حفظ الطالب والـQR');goTo('students');
+}catch(e){toast('❌ '+e.message)}
+finally{loading(false)}
+}
+
+function renderStudents(){
+const list=document.getElementById('studentsList');
+if(!list)return;
+const q=(document.getElementById('search')?.value||'').trim().toLowerCase();
+const arr=db.students.filter(s=>!q||String(s.name).toLowerCase().includes(q)||String(s.code).toLowerCase().includes(q)||String(s.qr).toLowerCase().includes(q));
+list.innerHTML=arr.map(s=>`
+<div class="student" onclick="openStudent('${esc(s.id)}')">
+<div class="sleft"><div class="avatar">👤</div><div>
+<b>${esc(s.name)}</b>
+<div class="sub">الكود: ${esc(s.code)}</div>
+<div class="sub">${s.qr?'📱 QR محفوظ':'⚠️ بدون QR'}</div>
+</div></div><span>›</span>
+</div>`).join('')||'<div class="empty">لا يوجد طلاب.</div>';
+}
+
+function getAttendanceStats(a){
+let attended=0,absent=0;
+Object.values(a||{}).forEach(v=>v===true?attended++:v===false?absent++:0);
+return{attended,absent};
+}
+
+function getLastStatus(a){
+const d=Object.keys(a||{}).filter(x=>x<today()).sort();
+if(!d.length)return null;
+return{date:d[d.length-1],val:a[d[d.length-1]]};
+}
+
+function studentHTML(s,scan=false){
+const ta=s.attendance[today()],hw=s.homework[today()],st=getAttendanceStats(s.attendance),last=getLastStatus(s.attendance);
+let h='';
+if(scan&&last?.val===false)h+=`<div class="alert-box">⚠️ تنبيه: الطالب كان غائبًا في الحصة السابقة (${esc(last.date)})</div>`;
+
+h+=`
+<div class="card">
+<div class="name">${esc(s.name)}</div>
+<div class="info">
+<div>🔢 الكود: <b>${esc(s.code)}</b></div>
+<div>📱 QR: <b>${s.qr?'محفوظ ✓':'غير محفوظ'}</b></div>
+<div>🎓 المرحلة: <b>${esc(s.stage||'-')}</b></div>
+<div>👥 المجموعة: <b>${esc(s.group||'-')}</b></div>
+<div>📱 رقم الطالب: <b>${esc(s.phone||'-')}</b></div>
+<div>👨‍👩‍👦 ولي الأمر: <b>${esc(s.parent||'-')}</b></div>
+</div></div>
+
+<div class="card"><b>📊 إحصائيات الحضور والغياب</b>
+<div class="stats-grid">
+<div class="stat-box"><span class="sub" style="color:#86efac">الحضور</span><div class="stat-num" style="color:#86efac">${st.attended}</div></div>
+<div class="stat-box"><span class="sub" style="color:#fca5a5">الغياب</span><div class="stat-num" style="color:#fca5a5">${st.absent}</div></div>
+</div></div>
+
+<div class="card"><div class="line"><b>📅 حضور اليوم</b><span class="small ${ta===true?'yes':'no'}">${ta===true?'✓ حضر اليوم':'لم يسجل'}</span></div></div>
+
+<div class="card"><div class="line"><b>📚 واجب اليوم</b><span class="small ${hw===true?'yes':hw===false?'no':''}">${hw===true?'✓ صح':hw===false?'× غلط':'لم يحدد'}</span></div>
+${scan?`<div class="homework-buttons">
+<button class="hw-btn ${hw===true?'active-yes':''}" onclick="setHomework('${esc(s.id)}',true)">✓ صح</button>
+<button class="hw-btn ${hw===false?'active-no':''}" onclick="setHomework('${esc(s.id)}',false)">× غلط</button>
+</div>`:''}</div>`;
+
+if(!scan)h+=`
+<div class="card"><div class="line"><b>📱 QR الخاص بالطالب</b><button class="small edit" onclick="openEditStudent('${esc(s.id)}')">✏️ تعديل</button></div>
+<div id="studentQR" class="qr-generated"></div><div class="qr-value">${esc(s.qr||s.code)}</div></div>
+<button class="btn danger" onclick="deleteStudent('${esc(s.id)}')">🗑️ حذف الطالب</button>`;
+
+return h;
+}
+
+function openStudent(id){
+currentId=id;
+const s=db.students.find(x=>String(x.id)===String(id));
+if(!s)return toast('الطالب غير موجود');
+document.getElementById('studentDetails').innerHTML=studentHTML(s,false);
+goTo('student');
+setTimeout(()=>generateQR(s.qr||s.code,'studentQR'),30);
+}
+
+function openEditStudent(id){
+const s=db.students.find(x=>String(x.id)===String(id));
+if(!s)return toast('الطالب غير موجود');
+currentId=s.id;
+const fields={editName:s.name,editCode:s.code,editStage:s.stage,editGroup:s.group,editPhone:s.phone,editParent:s.parent,editNotes:s.notes,editQR:s.qr||s.code};
+Object.keys(fields).forEach(id=>document.getElementById(id).value=fields[id]||'');
+document.getElementById('editQRPreview').textContent='✓ QR محفوظ';
+document.getElementById('editQRPreview').classList.add('ok');
+goTo('editStudent');
+setTimeout(()=>generateQR(s.qr||s.code,'editGeneratedQR'),30);
+}
+
+async function updateStudentFromForm(){
+const s=db.students.find(x=>String(x.id)===String(currentId));
+if(!s)return toast('الطالب غير موجود');
+const get=id=>document.getElementById(id)?.value.trim()||'';
+const name=get('editName'),code=get('editCode'),qr=get('editQR');
+if(!name)return toast('اكتب اسم الطالب');
+if(!code)return toast('اكتب كود الطالب');
+if(!qr)return toast('قيمة QR مطلوبة');
+
+Object.assign(s,{name,code,stage:get('editStage'),group:get('editGroup'),phone:get('editPhone'),parent:get('editParent'),notes:get('editNotes'),qr});
+const payload=JSON.parse(JSON.stringify(s));
+payload.notes=makeNotes(payload.notes,payload.qr);
+loading(true);
+try{
+await api('updateStudent',{student:payload});
+db.students[db.students.findIndex(x=>String(x.id)===String(s.id))]=norm(s);
+toast('✓ تم تحديث بيانات الطالب');
+openStudent(s.id);
+}catch(e){toast('❌ '+e.message)}
+finally{loading(false)}
+}
+
+function findStudent(value){
+const v=String(value||'').trim().toUpperCase();
+return db.students.find(s=>[s.code,s.qr,s.id].some(x=>String(x||'').trim().toUpperCase()===v));
+}
+
+function startScan(){
+goTo('scan');
+setTimeout(()=>{
+if(html5QrcodeScanner)stopScan();
+try{
+html5QrcodeScanner=new Html5Qrcode('reader');
+html5QrcodeScanner.start(
+{facingMode:'environment'},
+{fps:10,qrbox:{width:230,height:230}},
+onQRScanned,
+()=>{}
+).catch(()=>toast('⚠️ تعذر تشغيل الكاميرا'));
+}catch(e){toast('⚠️ تعذر تشغيل الكاميرا')}
+},200);
+}
+
+function onQRScanned(text){
+const now=Date.now();
+if(text===lastScannedCode&&now-lastScanTime<3000)return;
+lastScannedCode=text;lastScanTime=now;
+const s=findStudent(text);
+if(!s)return toast('⚠️ الـQR ده غير مسجل لأي طالب');
+s.attendance[today()]=true;
+stopScan();openScanned(s.id);saveStudent(s,'✓ تم تسجيل الحضور');
+}
+
+function stopScan(){
+if(!html5QrcodeScanner)return;
+const x=html5QrcodeScanner;html5QrcodeScanner=null;
+try{x.stop().then(()=>{try{x.clear()}catch(e){}}).catch(()=>{})}catch(e){}
+}
+
+function enterStudentCode(){
+const i=document.getElementById('manualCode'),v=i.value.trim();
+if(!v)return toast('اكتب الكود أو QR');
+const s=findStudent(v);
+if(!s)return toast('⚠️ الكود أو QR غير موجود');
+s.attendance[today()]=true;i.value='';stopScan();openScanned(s.id);saveStudent(s,'✓ تم تسجيل الحضور');
+}
+
+function openScanned(id){
+currentId=id;
+const s=db.students.find(x=>String(x.id)===String(id));
+if(!s)return;
+document.getElementById('scanStudentDetails').innerHTML=studentHTML(s,true);
+goTo('scanStudent');
+}
+
+async function saveStudent(s,msg=''){
+const p=JSON.parse(JSON.stringify(s));
+p.notes=makeNotes(p.notes,p.qr||p.code);
+try{await api('updateStudent',{student:p});if(msg)toast(msg)}
+catch(e){toast('⚠️ تعذر الحفظ أونلاين')}
+}
+
+function setHomework(id,value){
+const s=db.students.find(x=>String(x.id)===String(id));
+if(!s)return;
+s.homework[today()]=value;
+document.getElementById('scanStudentDetails').innerHTML=studentHTML(s,true);
+saveStudent(s,value?'✓ تم تسجيل الواجب صح':'× تم تسجيل الواجب غلط');
+}
+
+async function deleteStudent(id){
+const s=db.students.find(x=>String(x.id)===String(id));
+if(!s)return;
+if(!confirm('حذف الطالب '+s.name+'؟'))return;
+loading(true);
+try{
+await api('deleteStudent',{id});
+db.students=db.students.filter(x=>String(x.id)!==String(id));
+toast('✓ تم حذف الطالب');goTo('students');
+}catch(e){toast('❌ '+e.message)}
+finally{loading(false)}
+}
+
+/* ================= الامتحانات ================= */
+
+async function addExam(){
+const title=prompt('اكتب اسم الامتحان:');
+if(!title?.trim())return;
+
+const exam={
+id:uid(),
+title:title.trim(),
+date:new Date().toLocaleDateString('ar-EG'),
+top:Array.from({length:50},()=>({name:'',score:''}))
+};
+
+loading(true);
+try{
+await api('addExam',{exam});
+db.exams.push(exam);
+renderExams();
+toast('✓ تمت إضافة الامتحان');
+}catch(e){toast('❌ '+e.message)}
+finally{loading(false)}
+}
+
+function renderExams(){
+const box=document.getElementById('examsList');
+if(!box)return;
+
+if(!db.exams.length){
+box.innerHTML='<div class="empty">لا توجد امتحانات.</div>';
+return;
+}
+
+box.innerHTML=db.exams.map((exam,index)=>`
+<div class="exam">
+<div class="examhead">
+<b>${esc(exam.title||'امتحان')}</b>
+<span class="sub">${esc(exam.date||'')}</span>
+</div>
+
+${Array.from({length:50},(_,i)=>{
+const row=exam.top?.[i]||{name:'',score:''};
+return `<div class="toprow">
+<div>${i+1}</div>
+<input class="input exam-name" data-exam="${index}" data-row="${i}" value="${esc(row.name)}" placeholder="اسم الطالب">
+<input class="input exam-score" data-exam="${index}" data-row="${i}" value="${esc(row.score)}" placeholder="الدرجة">
+</div>`;
+}).join('')}
+
+<button class="btn save" style="margin-top:10px" onclick="saveExam(${index})">💾 حفظ الدرجات</button>
+<button class="btn danger" onclick="deleteExam(${index})">🗑️ حذف الامتحان</button>
+</div>`).join('');
+}
+
+async function saveExam(index){
+const exam=db.exams[index];
+if(!exam)return;
+exam.top=Array.from({length:50},(_,i)=>({
+name:document.querySelector(`.exam-name[data-exam="${index}"][data-row="${i}"]`)?.value.trim()||'',
+score:document.querySelector(`.exam-score[data-exam="${index}"][data-row="${i}"]`)?.value.trim()||''
+}));
+
+loading(true);
+try{
+await api('updateExam',{exam});
+toast('✓ تم حفظ الدرجات');
+}catch(e){toast('❌ '+e.message)}
+finally{loading(false)}
+}
+
+async function deleteExam(index){
+const exam=db.exams[index];
+if(!exam||!confirm('حذف الامتحان؟'))return;
+loading(true);
+try{
+await api('deleteExam',{id:exam.id,title:exam.title});
+db.exams.splice(index,1);renderExams();toast('✓ تم حذف الامتحان');
+}catch(e){toast('❌ '+e.message)}
+finally{loading(false)}
+}
+
+/* ================= المدفوعات ================= */
+
+function renderPayments(){
+const monthsBox=document.getElementById('monthButtons');
+const table=document.getElementById('paymentsTable');
+if(!monthsBox||!table)return;
+
+monthsBox.innerHTML=months.map((m,i)=>
+`<button class="month ${i===db.selectedMonth?'on':''}" onclick="selectMonth(${i})">${m}</button>`
+).join('');
+
+const month=months[db.selectedMonth];
+
+table.innerHTML=`
+<div class="tr head">
+<div class="cell">#</div>
+<div class="cell">الطالب</div>
+${months.map(m=>`<div class="cell">${m.slice(0,2)}</div>`).join('')}
+</div>
+${db.students.map((s,i)=>`
+<div class="tr">
+<div class="cell">${i+1}</div>
+<div>${esc(s.name)}</div>
+${months.map(m=>`
+<div class="cell">
+<div class="check ${s.payments[m]?'':'cross'}" onclick="togglePayment('${esc(s.id)}','${esc(m)}')">
+${s.payments[m]?'✓':'×'}
+</div>
+</div>`).join('')}
+</div>`).join('')||'<div class="empty">لا يوجد طلاب.</div>'}`;
+}
+
+function selectMonth(i){
+db.selectedMonth=i;renderPayments();
+}
+
+function togglePayment(id,month){
+const s=db.students.find(x=>String(x.id)===String(id));
+if(!s)return;
+s.payments[month]=!s.payments[month];
+renderPayments();
+saveStudent(s,s.payments[month]?'✓ تم تسجيل الدفع':'تم إلغاء الدفع');
+}
+
+/* ================= التشغيل ================= */
+
+document.addEventListener('DOMContentLoaded',()=>{
+renderStudents();
+renderPayments();
+renderExams();
+loadStudents(false);
+});
+</script>
+
+</body>
+</html>
